@@ -11,6 +11,9 @@ torch 2.14.1 (`USE_MPS=1`), transformers 5.18.0, accelerate 1.15.0, safetensors 
 
 - `repro.py` — minimal reproduction (crashes or hangs; never prints the final line).
 - `probe.sh` — probe matrix; appends results to `/tmp/mps_probe.log`.
+- `env_matrix.sh` — `PYTORCH_MPS_*` env matrix runner (time-bounded probes).
+- `env_matrix_results.txt` — captured results of the env matrix.
+- `lldb_bt.txt` — full `thread backtrace all` from the lldb capture at crash.
 - `crash_frames.txt` — faulting thread frames from the macOS crash report.
 
 ## Probe matrix (model `tiny-random/qwen3.5-moe`, ~10 MB)
@@ -22,6 +25,32 @@ torch 2.14.1 (`USE_MPS=1`), transformers 5.18.0, accelerate 1.15.0, safetensors 
 | CPU load, then `.to("mps")` | OK, model on `mps:0` |
 | safetensors `safe_open` mmap read | OK |
 | CPU-only `from_pretrained` | OK |
+
+## lldb capture (thread-race signature)
+
+`lldb --batch -o run -k 'thread backtrace all' -- python repro.py` stops with
+`EXC_BAD_ACCESS (code=1, address=0x400)` on a **worker thread** that entered
+`Tensor.to("mps")` from a Python loader thread; at the same instant a second worker
+thread is inside the same shader-map insertion:
+
+- thread #7: `__do_rehash` (merged `std::__hash_table` code) ← `__hash_table<std::string>::__emplace_unique_key_args` ← `MetalShaderLibrary::exec_unary_kernel` ← `copy_cast_kernel_mps` ← `mps_copy_` ← `copy_` ← `_to_copy` ← `to_device` ← `THPVariable_to` ← `thread_run`
+- thread #4: `__hash_table<std::string>::__emplace_unique_key_args` ← `MetalShaderLibrary::exec_unary_kernel` ← `copy_cast_kernel_mps` … ← `THPVariable_to`
+- thread #5: malloc freelist; thread #6: `memmove`
+
+Interpretation: concurrent lazy shader-library registration in
+`at::native::mps::MetalShaderLibrary` during parallel placement (`device_map="auto"`),
+i.e. an unsynchronized shared map race. Full log: `lldb_bt.txt`.
+
+## Environment matrix (`env_matrix.sh`)
+
+| Env | Result |
+|---|---|
+| (none) | exit 139 (SIGSEGV) |
+| `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0` | OK, model on `mps:0` |
+| `PYTORCH_ENABLE_MPS_FALLBACK=1` | OK, model on `mps:0` |
+| `PYTORCH_MPS_PREFER_METAL=1` | exit 139 (SIGSEGV) |
+
+Posted as [follow-up comment](https://github.com/pytorch/pytorch/issues/208206#issuecomment-7429390097).
 
 ## Reproduce locally
 

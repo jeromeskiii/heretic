@@ -1,0 +1,15 @@
+== control [no override]
+Loading weights:   0%|          | 0/72 [00:00<?, ?it/s]/Users/ohmskiii/.local/share/uv/python/cpython-3.12-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+== control RESULT: exit 139
+== watermark [PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0]
+Loading weights:   0%|          | 0/72 [00:00<?, ?it/s]Loading weights: 100%|██████████| 72/72 [00:00<00:00, 6514.16it/s]
+OK on mps:0
+== watermark RESULT: exit 0
+== prefer_metal [PYTORCH_MPS_PREFER_METAL=1]
+== prefer_metal RESULT: exit 139
+== fallback [PYTORCH_ENABLE_MPS_FALLBACK=1]
+Loading weights:   0%|          | 0/72 [00:00<?, ?it/s]Loading weights: 100%|██████████| 72/72 [00:00<00:00, 12820.63it/s]
+OK on mps:0
+== fallback RESULT: exit 0
+MATRIX_DONE

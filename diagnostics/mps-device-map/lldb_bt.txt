@@ -1,0 +1,146 @@
+(lldb) target create "/Users/ohmskiii/.venvs/sgaa/bin/python"
+Current executable set to '/Users/ohmskiii/.venvs/sgaa/bin/python' (arm64).
+(lldb) settings set -- target.run-args  "repro.py"
+(lldb) run
+Process 93221 launched: '/Users/ohmskiii/.venvs/sgaa/bin/python' (arm64)
+Process 93221 stopped
+* thread #7, stop reason = EXC_BAD_ACCESS (code=1, address=0x400)
+       frame #0: 0x000000012b6149d4 libtorch_cpu.dylib`void std::__1::__hash_table<c10::OperatorName, std::__1::hash<c10::OperatorName>, std::__1::equal_to<c10::OperatorName>, std::__1::allocator<c10::OperatorName>>::__do_rehash<true>(unsigned long) + 168
+libtorch_cpu.dylib`std::__1::__hash_table<c10::OperatorName, std::__1::hash<c10::OperatorName>, std::__1::equal_to<c10::OperatorName>, std::__1::allocator<c10::OperatorName>>::__do_rehash<true>:
+->  0x12b6149d4 <+168>: ldr    x12, [x12]
+    0x12b6149d8 <+172>: str    x12, [x10]
+    0x12b6149dc <+176>: ldr    x11, [x19, x11, lsl #3]
+    0x12b6149e0 <+180>: str    x10, [x11]
+Target 0: (python) stopped.
+(lldb) thread backtrace all
+  thread #1, queue = 'com.apple.main-thread'
+       frame #0: 0x00000001809d750c libsystem_kernel.dylib`__psynch_cvwait + 8
+       frame #1: 0x0000000180a191b4 libsystem_pthread.dylib`_pthread_cond_wait + 980
+       frame #2: 0x0000000101621348 libpython3.12.dylib`PyThread_acquire_lock_timed + 396
+       frame #3: 0x0000000101620fe8 libpython3.12.dylib`acquire_timed + 300
+       frame #4: 0x00000001017f2dbc libpython3.12.dylib`lock_PyThread_acquire_lock + 56
+       frame #5: 0x0000000101515210 libpython3.12.dylib`method_vectorcall_VARARGS_KEYWORDS.llvm.15616684874096364205 + 148
+       frame #6: 0x000000010159c848 libpython3.12.dylib`_PyEval_EvalFrameDefault + 161504
+       frame #7: 0x000000010176b83c libpython3.12.dylib`method_vectorcall.llvm.1905976008390717660 + 308
+       frame #8: 0x00000001015a0998 libpython3.12.dylib`_PyEval_EvalFrameDefault + 178224
+       frame #9: 0x00000001016363b8 libpython3.12.dylib`PyEval_EvalCode + 244
+       frame #10: 0x00000001016361f4 libpython3.12.dylib`run_mod.llvm.15841156785009590489 + 280
+       frame #11: 0x0000000101753088 libpython3.12.dylib`pyrun_file + 148
+       frame #12: 0x00000001016d5570 libpython3.12.dylib`_PyRun_SimpleFileObject + 268
+       frame #13: 0x0000000101e2f168 libpython3.12.dylib`_PyRun_AnyFileObject + 232
+       frame #14: 0x00000001017a53fc libpython3.12.dylib`pymain_run_file_obj + 220
+       frame #15: 0x00000001016d5294 libpython3.12.dylib`pymain_run_file + 72
+       frame #16: 0x00000001016d316c libpython3.12.dylib`Py_RunMain + 748
+       frame #17: 0x00000001017a5314 libpython3.12.dylib`Py_BytesMain + 40
+       frame #18: 0x0000000180944d7c dyld`start + 6652
+  thread #2
+       frame #0: 0x00000001809d59ec libsystem_kernel.dylib`__workq_kernreturn + 8
+  thread #3
+       frame #0: 0x00000001809d59ec libsystem_kernel.dylib`__workq_kernreturn + 8
+  thread #4
+       frame #0: 0x000000012fb69c2c libtorch_cpu.dylib`std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, void*>*>, bool> std::__1::__hash_table<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>::__emplace_unique_key_args<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&) + 292
+       frame #1: 0x000000012ffbe25c libtorch_cpu.dylib`at::native::mps::MetalShaderLibrary::exec_unary_kernel(at::TensorIteratorBase&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::optional<c10::Scalar>, std::__1::optional<c10::ScalarType>, std::__1::optional<unsigned int>) + 3244
+       frame #2: 0x0000000130003b68 libtorch_cpu.dylib`at::native::mps::copy_cast_kernel_mps(at::Tensor&, at::Tensor const&) + 872
+       frame #3: 0x0000000130002804 libtorch_cpu.dylib`at::native::mps::mps_copy_(at::Tensor&, at::Tensor const&, bool) + 5872
+       frame #4: 0x000000012ba0bc3c libtorch_cpu.dylib`at::native::copy_(at::Tensor&, at::Tensor const&, bool) + 1652
+       frame #5: 0x000000012c5e9f04 libtorch_cpu.dylib`at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool) + 308
+       frame #6: 0x000000012bcd9df0 libtorch_cpu.dylib`at::native::_to_copy(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 1428
+       frame #7: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+       frame #8: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+       frame #9: 0x000000012e6939ac libtorch_cpu.dylib`c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>), &torch::autograd::VariableType::(anonymous namespace)::_to_copy(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>>>, at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 548
+       frame #10: 0x000000012c16a370 libtorch_cpu.dylib`at::_ops::_to_copy::call(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 340
+       frame #11: 0x000000012c314df0 libtorch_cpu.dylib`at::_ops::to_device::call(at::Tensor const&, c10::Device, c10::ScalarType, bool, bool, std::__1::optional<c10::MemoryFormat>) + 332
+       frame #12: 0x000000010a5ffa84 libtorch_python.dylib`torch::autograd::THPVariable_to(_object*, _object*, _object*) + 376
+       frame #13: 0x0000000101515210 libpython3.12.dylib`method_vectorcall_VARARGS_KEYWORDS.llvm.15616684874096364205 + 148
+       frame #14: 0x000000010159c848 libpython3.12.dylib`_PyEval_EvalFrameDefault + 161504
+       frame #15: 0x000000010176b87c libpython3.12.dylib`method_vectorcall.llvm.1905976008390717660 + 372
+       frame #16: 0x00000001016e11fc libpython3.12.dylib`thread_run + 128
+       frame #17: 0x0000000101e32c10 libpython3.12.dylib`pythread_wrapper.llvm.5502682215143329338 + 48
+       frame #18: 0x0000000180a18ce4 libsystem_pthread.dylib`_pthread_start + 136
+  thread #5
+       frame #0: 0x000000018233a4d4 libsystem_malloc.dylib`_xzm_xzone_malloc_freelist_outlined + 768
+       frame #1: 0x00000001851413c0 libc++abi.dylib`operator new(unsigned long) + 52
+       frame #2: 0x000000012b6249e8 libtorch_cpu.dylib`std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>::__init_copy_ctor_external(char const*, unsigned long) + 100
+       frame #3: 0x000000012fb69ce4 libtorch_cpu.dylib`std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, void*>*>, bool> std::__1::__hash_table<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>::__emplace_unique_key_args<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&) + 476
+       frame #4: 0x000000012ffbe25c libtorch_cpu.dylib`at::native::mps::MetalShaderLibrary::exec_unary_kernel(at::TensorIteratorBase&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::optional<c10::Scalar>, std::__1::optional<c10::ScalarType>, std::__1::optional<unsigned int>) + 3244
+       frame #5: 0x0000000130003b68 libtorch_cpu.dylib`at::native::mps::copy_cast_kernel_mps(at::Tensor&, at::Tensor const&) + 872
+       frame #6: 0x0000000130002804 libtorch_cpu.dylib`at::native::mps::mps_copy_(at::Tensor&, at::Tensor const&, bool) + 5872
+       frame #7: 0x000000012ba0bc3c libtorch_cpu.dylib`at::native::copy_(at::Tensor&, at::Tensor const&, bool) + 1652
+       frame #8: 0x000000012c5e9f04 libtorch_cpu.dylib`at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool) + 308
+       frame #9: 0x000000012bcd9df0 libtorch_cpu.dylib`at::native::_to_copy(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 1428
+       frame #10: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+       frame #11: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+       frame #12: 0x000000012e6939ac libtorch_cpu.dylib`c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>), &torch::autograd::VariableType::(anonymous namespace)::_to_copy(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>>>, at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 548
+       frame #13: 0x000000012c16a370 libtorch_cpu.dylib`at::_ops::_to_copy::call(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 340
+       frame #14: 0x000000012c314df0 libtorch_cpu.dylib`at::_ops::to_device::call(at::Tensor const&, c10::Device, c10::ScalarType, bool, bool, std::__1::optional<c10::MemoryFormat>) + 332
+       frame #15: 0x000000010a5ffa84 libtorch_python.dylib`torch::autograd::THPVariable_to(_object*, _object*, _object*) + 376
+       frame #16: 0x0000000101515210 libpython3.12.dylib`method_vectorcall_VARARGS_KEYWORDS.llvm.15616684874096364205 + 148
+       frame #17: 0x000000010159c848 libpython3.12.dylib`_PyEval_EvalFrameDefault + 161504
+       frame #18: 0x000000010176b87c libpython3.12.dylib`method_vectorcall.llvm.1905976008390717660 + 372
+       frame #19: 0x00000001016e11fc libpython3.12.dylib`thread_run + 128
+       frame #20: 0x0000000101e32c10 libpython3.12.dylib`pythread_wrapper.llvm.5502682215143329338 + 48
+       frame #21: 0x0000000180a18ce4 libsystem_pthread.dylib`_pthread_start + 136
+  thread #6
+       frame #0: 0x00000001859e1f14 libsystem_platform.dylib`_platform_memmove + 436
+       frame #1: 0x000000012fb69ce4 libtorch_cpu.dylib`std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, void*>*>, bool> std::__1::__hash_table<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>::__emplace_unique_key_args<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&) + 476
+       frame #2: 0x000000012ffbe25c libtorch_cpu.dylib`at::native::mps::MetalShaderLibrary::exec_unary_kernel(at::TensorIteratorBase&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::optional<c10::Scalar>, std::__1::optional<c10::ScalarType>, std::__1::optional<unsigned int>) + 3244
+       frame #3: 0x0000000130003b68 libtorch_cpu.dylib`at::native::mps::copy_cast_kernel_mps(at::Tensor&, at::Tensor const&) + 872
+       frame #4: 0x0000000130002804 libtorch_cpu.dylib`at::native::mps::mps_copy_(at::Tensor&, at::Tensor const&, bool) + 5872
+       frame #5: 0x000000012ba0bc3c libtorch_cpu.dylib`at::native::copy_(at::Tensor&, at::Tensor const&, bool) + 1652
+       frame #6: 0x000000012c5e9f04 libtorch_cpu.dylib`at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool) + 308
+       frame #7: 0x000000012bcd9df0 libtorch_cpu.dylib`at::native::_to_copy(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 1428
+       frame #8: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+       frame #9: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+       frame #10: 0x000000012e6939ac libtorch_cpu.dylib`c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>), &torch::autograd::VariableType::(anonymous namespace)::_to_copy(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>>>, at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 548
+       frame #11: 0x000000012c16a370 libtorch_cpu.dylib`at::_ops::_to_copy::call(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 340
+       frame #12: 0x000000012c314df0 libtorch_cpu.dylib`at::_ops::to_device::call(at::Tensor const&, c10::Device, c10::ScalarType, bool, bool, std::__1::optional<c10::MemoryFormat>) + 332
+       frame #13: 0x000000010a5ffa84 libtorch_python.dylib`torch::autograd::THPVariable_to(_object*, _object*, _object*) + 376
+       frame #14: 0x0000000101515210 libpython3.12.dylib`method_vectorcall_VARARGS_KEYWORDS.llvm.15616684874096364205 + 148
+       frame #15: 0x000000010159c848 libpython3.12.dylib`_PyEval_EvalFrameDefault + 161504
+       frame #16: 0x000000010176b87c libpython3.12.dylib`method_vectorcall.llvm.1905976008390717660 + 372
+       frame #17: 0x00000001016e11fc libpython3.12.dylib`thread_run + 128
+       frame #18: 0x0000000101e32c10 libpython3.12.dylib`pythread_wrapper.llvm.5502682215143329338 + 48
+       frame #19: 0x0000000180a18ce4 libsystem_pthread.dylib`_pthread_start + 136
+* thread #7, stop reason = EXC_BAD_ACCESS (code=1, address=0x400)
+   * frame #0: 0x000000012b6149d4 libtorch_cpu.dylib`void std::__1::__hash_table<c10::OperatorName, std::__1::hash<c10::OperatorName>, std::__1::equal_to<c10::OperatorName>, std::__1::allocator<c10::OperatorName>>::__do_rehash<true>(unsigned long) + 168
+     frame #1: 0x000000012fb69dcc libtorch_cpu.dylib`std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, void*>*>, bool> std::__1::__hash_table<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>::__emplace_unique_key_args<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&) + 708
+     frame #2: 0x000000012ffbe25c libtorch_cpu.dylib`at::native::mps::MetalShaderLibrary::exec_unary_kernel(at::TensorIteratorBase&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::optional<c10::Scalar>, std::__1::optional<c10::ScalarType>, std::__1::optional<unsigned int>) + 3244
+     frame #3: 0x0000000130003b68 libtorch_cpu.dylib`at::native::mps::copy_cast_kernel_mps(at::Tensor&, at::Tensor const&) + 872
+     frame #4: 0x0000000130002804 libtorch_cpu.dylib`at::native::mps::mps_copy_(at::Tensor&, at::Tensor const&, bool) + 5872
+     frame #5: 0x000000012ba0bc3c libtorch_cpu.dylib`at::native::copy_(at::Tensor&, at::Tensor const&, bool) + 1652
+     frame #6: 0x000000012c5e9f04 libtorch_cpu.dylib`at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool) + 308
+     frame #7: 0x000000012bcd9df0 libtorch_cpu.dylib`at::native::_to_copy(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 1428
+     frame #8: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+     frame #9: 0x000000012c16b198 libtorch_cpu.dylib`at::_ops::_to_copy::redispatch(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 172
+     frame #10: 0x000000012e6939ac libtorch_cpu.dylib`c10::impl::wrap_kernel_functor_unboxed_<c10::impl::detail::WrapFunctionIntoFunctor_<c10::CompileTimeFunctionPointer<at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>), &torch::autograd::VariableType::(anonymous namespace)::_to_copy(c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>, at::Tensor, c10::guts::typelist::typelist<c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>>>, at::Tensor (c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>)>::call(c10::OperatorKernel*, c10::DispatchKeySet, at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 548
+     frame #11: 0x000000012c16a370 libtorch_cpu.dylib`at::_ops::_to_copy::call(at::Tensor const&, std::__1::optional<c10::ScalarType>, std::__1::optional<c10::Layout>, std::__1::optional<c10::Device>, std::__1::optional<bool>, bool, std::__1::optional<c10::MemoryFormat>) + 340
+     frame #12: 0x000000012c314df0 libtorch_cpu.dylib`at::_ops::to_device::call(at::Tensor const&, c10::Device, c10::ScalarType, bool, bool, std::__1::optional<c10::MemoryFormat>) + 332
+     frame #13: 0x000000010a5ffa84 libtorch_python.dylib`torch::autograd::THPVariable_to(_object*, _object*, _object*) + 376
+     frame #14: 0x0000000101515210 libpython3.12.dylib`method_vectorcall_VARARGS_KEYWORDS.llvm.15616684874096364205 + 148
+     frame #15: 0x000000010159c848 libpython3.12.dylib`_PyEval_EvalFrameDefault + 161504
+     frame #16: 0x000000010176b87c libpython3.12.dylib`method_vectorcall.llvm.1905976008390717660 + 372
+     frame #17: 0x00000001016e11fc libpython3.12.dylib`thread_run + 128
+     frame #18: 0x0000000101e32c10 libpython3.12.dylib`pythread_wrapper.llvm.5502682215143329338 + 48
+     frame #19: 0x0000000180a18ce4 libsystem_pthread.dylib`_pthread_start + 136
+  thread #8
+       frame #0: 0x00000001809d750c libsystem_kernel.dylib`__psynch_cvwait + 8
+       frame #1: 0x0000000180a191b4 libsystem_pthread.dylib`_pthread_cond_wait + 980
+       frame #2: 0x0000000101621308 libpython3.12.dylib`PyThread_acquire_lock_timed + 332
+       frame #3: 0x0000000101620fe8 libpython3.12.dylib`acquire_timed + 300
+       frame #4: 0x00000001017f2dbc libpython3.12.dylib`lock_PyThread_acquire_lock + 56
+       frame #5: 0x0000000101515210 libpython3.12.dylib`method_vectorcall_VARARGS_KEYWORDS.llvm.15616684874096364205 + 148
+       frame #6: 0x000000010159c848 libpython3.12.dylib`_PyEval_EvalFrameDefault + 161504
+       frame #7: 0x000000010176b87c libpython3.12.dylib`method_vectorcall.llvm.1905976008390717660 + 372
+       frame #8: 0x00000001016e11fc libpython3.12.dylib`thread_run + 128
+       frame #9: 0x0000000101e32c10 libpython3.12.dylib`pythread_wrapper.llvm.5502682215143329338 + 48
+       frame #10: 0x0000000180a18ce4 libsystem_pthread.dylib`_pthread_start + 136
+(lldb) thread list
+Process 93221 stopped
+  thread #1: tid = 0x8e852a, 0x00000001809d750c libsystem_kernel.dylib`__psynch_cvwait + 8, queue = 'com.apple.main-thread'
+  thread #2: tid = 0x8e862e, 0x00000001809d59ec libsystem_kernel.dylib`__workq_kernreturn + 8
+  thread #3: tid = 0x8e862f, 0x00000001809d59ec libsystem_kernel.dylib`__workq_kernreturn + 8
+  thread #4: tid = 0x8e868d, 0x000000012fb69c2c libtorch_cpu.dylib`std::__1::pair<std::__1::__hash_iterator<std::__1::__hash_node<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, void*>*>, bool> std::__1::__hash_table<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::hash<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::equal_to<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>, std::__1::allocator<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>>>::__emplace_unique_key_args<std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&>(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>&) + 292
+  thread #5: tid = 0x8e868f, 0x000000018233a4d4 libsystem_malloc.dylib`_xzm_xzone_malloc_freelist_outlined + 768
+  thread #6: tid = 0x8e8690, 0x00000001859e1f14 libsystem_platform.dylib`_platform_memmove + 436
+* thread #7: tid = 0x8e8691, 0x000000012b6149d4 libtorch_cpu.dylib`void std::__1::__hash_table<c10::OperatorName, std::__1::hash<c10::OperatorName>, std::__1::equal_to<c10::OperatorName>, std::__1::allocator<c10::OperatorName>>::__do_rehash<true>(unsigned long) + 168, stop reason = EXC_BAD_ACCESS (code=1, address=0x400)
+  thread #8: tid = 0x8e8694, 0x00000001809d750c libsystem_kernel.dylib`__psynch_cvwait + 8
