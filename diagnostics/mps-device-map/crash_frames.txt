@@ -1,0 +1,16 @@
+Faulting thread frames, macOS crash report python3.12-2026-12-04-164935.ips
+(exception: EXC_BAD_ACCESS / SIGSEGV, KERN_INVALID_ADDRESS at 0x0000000000000009)
+
+  at::native::mps::MetalShaderLibrary::exec_unary_kernel(at::TensorIteratorBase&, std::string const&, std::optional<c10::Scalar>, std::optional<c10::ScalarType>, std::optional<unsigned int>)
+    [inlined: std::__hash_table<std::string,...>::__emplace_unique_key_args<std::string, std::string&>]
+  at::native::mps::copy_cast_kernel_mps(at::Tensor&, at::Tensor const&)
+  at::native::mps::mps_copy_(at::Tensor&, at::Tensor const&, bool)
+  at::native::copy_(at::Tensor&, at::Tensor const&, bool)
+  at::_ops::copy_::call(at::Tensor&, at::Tensor const&, bool)
+  at::native::_to_copy(...)
+  at::_ops::_to_copy::redispatch(c10::DispatchKeySet, ...)
+  at::_ops::to_device::call(at::Tensor const&, c10::Device, c10::ScalarType, bool, bool, std::optional<c10::MemoryFormat>)
+  torch::autograd::THPVariable_to(_object*, _object*, _object*)
+  (libpython3.12.dylib: method_vectorcall_VARARGS_KEYWORDS -> _PyEval_EvalFrameDefault)
+
+Python-side entry: Tensor.to(device) during accelerate's device_map="auto" dispatch.
